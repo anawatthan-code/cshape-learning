@@ -1,6 +1,4 @@
-﻿using System.Security.Cryptography.X509Certificates;
-
-namespace TicTacToe
+﻿namespace TicTacToe
 {
     internal class Program
     {
@@ -24,6 +22,8 @@ namespace TicTacToe
                 int.TryParse(Console.ReadLine(),out int gamemode);
                 if (gamemode == 1 ) //Player VS Player
                 {
+                    isPlayerTurn = true;
+                    turn = 0;
                     Console.WriteLine("Player VS Player");
                     //เช็คว่ามีคนชนะแล้วยัง หรือ ครบ9เทรินยัง
                     while (!checkVictory() && turn != 9)
@@ -72,34 +72,37 @@ namespace TicTacToe
                         PrintBoard();
                         Console.WriteLine("Winner is : {0}", playerTurn);
                         Console.WriteLine();
-                        while (true)
-                        {
-                            Console.Write("Want play again 1 is yes | 2 is no : ");
-                            int.TryParse(Console.ReadLine(), out int playAgain);
-                            if (playAgain == 1)
-                            {
-                                resetBoard();
-                                break;
-                            }
-                            else if (playAgain == 2)
-                            {
-                                Console.WriteLine("Thank for playing");
-                                return;
-                            }
-                            else
-                            {
-                                Console.WriteLine("TRY AGAIN!!");
-                            }
-                        }
-
                     }
                     else
                     {
+                        PrintBoard();
                         Console.WriteLine("Tie");
+                        Console.WriteLine();
+                    }
+                    while (true)
+                    {
+                        Console.Write("Want play again 1 is yes | 2 is no : ");
+                        int.TryParse(Console.ReadLine(), out int playAgain);
+                        if (playAgain == 1)
+                        {
+                            resetBoard();
+                            break;
+                        }
+                        else if (playAgain == 2)
+                        {
+                            Console.WriteLine("Thank for playing");
+                            return;
+                        }
+                        else
+                        {
+                            Console.WriteLine("TRY AGAIN!!");
+                        }
                     }
                 }
                 else if (gamemode == 2) //Player VS Bot
                 {
+                    isPlayerTurn = true;
+                    turn = 0;
                     Console.WriteLine("Player VS Bot");
                     //เช็คว่ามีคนชนะแล้วยัง หรือ ครบ9เทรินยัง
                     while (!checkVictory() && turn != 9)
@@ -143,7 +146,6 @@ namespace TicTacToe
                                 {
                                     int boardIndex = Convert.ToInt32(botRanString) - 1;
                                     board[boardIndex] = "O";
-                                    Console.WriteLine("randommmmmm");
                                     Console.WriteLine("Bot random is : {0}", botRanString);
                                     break;
                                 }
@@ -151,7 +153,6 @@ namespace TicTacToe
                         }
                         isPlayerTurn = !isPlayerTurn;
                         turn++;
-                        Console.WriteLine(turn);
                     }
 
                     //เมื่อมีคนชนะ หรือไม่มีตอนจบเงื่อนไข
@@ -160,32 +161,32 @@ namespace TicTacToe
                         PrintBoard();
                         Console.WriteLine("Winner is : {0}", playerTurn);
                         Console.WriteLine();
-                        while (true)
-                        {
-                            Console.Write("Want play again 1 is yes | 2 is no : ");
-                            int.TryParse(Console.ReadLine(), out int playAgain);
-                            if (playAgain == 1)
-                            {
-                                reserBotIndex();
-                                resetBoard();
-                                break;
-                            }
-                            else if (playAgain == 2)
-                            {
-                                Console.WriteLine("Thank for playing");
-                                return;
-                            }
-                            else
-                            {
-                                Console.WriteLine("TRY AGAIN!!");
-                            }
-                        }
-
                     }
                     else
                     {
+                        PrintBoard();
                         Console.WriteLine("Tie");
-
+                        Console.WriteLine();
+                    }
+                    while (true)
+                    {
+                        Console.Write("Want play again 1 is yes | 2 is no : ");
+                        int.TryParse(Console.ReadLine(), out int playAgain);
+                        if (playAgain == 1)
+                        {
+                            reserBotIndex();
+                            resetBoard();
+                            break;
+                        }
+                        else if (playAgain == 2)
+                        {
+                            Console.WriteLine("Thank for playing");
+                            return;
+                        }
+                        else
+                        {
+                            Console.WriteLine("TRY AGAIN!!");
+                        }
                     }
                 }
                 else
@@ -198,18 +199,7 @@ namespace TicTacToe
 
             
 
-            //resetกระดาษสำหรับเกมต่อไป
-            void resetBoard()
-            {
-                turn = 0;
-                for (int i = 0; i < board.Length; i++)
-                {
-                    int num = i + 1;
-                    string boardIndexs = num.ToString();
-                    board[i] = boardIndexs;
-                }
-                
-            }
+            
 
             //ทำตาราง3x3
             void PrintBoard()
@@ -275,6 +265,19 @@ namespace TicTacToe
                     board[i] = boardIndexs;
                     available[i] = num;
                 }
+            }
+
+            //resetกระดาษสำหรับเกมต่อไป
+            void resetBoard()
+            {
+                turn = 0;
+                for (int i = 0; i < board.Length; i++)
+                {
+                    int num = i + 1;
+                    string boardIndexs = num.ToString();
+                    board[i] = boardIndexs;
+                }
+
             }
 
 
