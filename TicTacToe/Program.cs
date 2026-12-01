@@ -1,4 +1,6 @@
-﻿namespace TicTacToe
+﻿using System.Xml.Serialization;
+
+namespace TicTacToe
 {
     internal class Program
     {
@@ -7,20 +9,20 @@
             string[] board = { "1", "2", "3", "4", "5", "6", "7", "8", "9" };
             int turn = 0;
             bool isPlayerTurn = true;
-            string playerTurn = "Player";
+            string winnerPlayer = "Player";
 
             int[] available = { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
             Random rnd = new Random();
 
-            
+
 
 
             //เลือกโหมดเล่น PvP or PvBot
             while (true)
             {
-                Console.Write("Chose your gamemode 1 is Player VS Player | 2 is Player VS Bot : ");
-                int.TryParse(Console.ReadLine(),out int gamemode);
-                if (gamemode == 1 ) //Player VS Player
+                Console.Write("Choose your gamemode 1 is Player VS Player | 2 is Player VS Bot : ");
+                int.TryParse(Console.ReadLine(), out int gamemode);
+                if (gamemode == 1) //Player VS Player
                 {
                     isPlayerTurn = true;
                     turn = 0;
@@ -33,70 +35,23 @@
                         if (isPlayerTurn)
                         {
                             Console.WriteLine("Player 1 turn!!");
-                            playerTurn = "Player 1";
+                            winnerPlayer = "Player 1";
                         }
                         else
                         {
                             Console.WriteLine("Player 2 turn!!");
-                            playerTurn = "Player 2";
+                            winnerPlayer = "Player 2";
                         }
-                        Console.Write("Choses your choice : ");
-                        string choice = Console.ReadLine();
-                        int.TryParse(choice, out int numChoice);
-                        //เช็คว่ามีเลขที่ board ไหม แล้วไม่ใช่ X O แล้ว้ลขอยุ่ใน1-9
-                        if (board.Contains(choice) && choice != "X" && choice != "O" && numChoice < 10 && numChoice > 0)
-                        {
-                            int boardIndex = Convert.ToInt32(choice) - 1;
-                            if (isPlayerTurn)
-                            {
-                                board[boardIndex] = "X";
-                            }
-                            else
-                            {
-                                board[boardIndex] = "O";
-                            }
-                            isPlayerTurn = !isPlayerTurn;
-                            turn++;
-                        }
-                        else
-                        {
-                            Console.WriteLine();
-                            Console.WriteLine("TRY AGAIN!!");
-                        }
+                        playerMove(board);
+                        isPlayerTurn = !isPlayerTurn;
+                        turn++;
 
                     }
 
                     //เมื่อมีคนชนะ หรือไม่มีตอนจบเงื่อนไข
-                    if (checkVictory())
+                    if (!arkPlayAgain())
                     {
-                        PrintBoard();
-                        Console.WriteLine("Winner is : {0}", playerTurn);
-                        Console.WriteLine();
-                    }
-                    else
-                    {
-                        PrintBoard();
-                        Console.WriteLine("Tie");
-                        Console.WriteLine();
-                    }
-                    while (true)
-                    {
-                        Console.Write("Want play again 1 is yes | 2 is no : ");
-                        int.TryParse(Console.ReadLine(), out int playAgain);
-                        if (playAgain == 1)
-                        {
-                            resetBoard();
-                            break;
-                        }
-                        else if (playAgain == 2)
-                        {
-                            Console.WriteLine("Thank for playing");
-                            return;
-                        }
-                        else
-                        {
-                            Console.WriteLine("TRY AGAIN!!");
-                        }
+                        return;   // จบโปรแกรม
                     }
                 }
                 else if (gamemode == 2) //Player VS Bot
@@ -112,37 +67,21 @@
                         if (isPlayerTurn)
                         {
                             Console.WriteLine("Player 1 turn!!");
-                            playerTurn = "Player 1";
+                            winnerPlayer = "Player 1";
 
-                            while (true)
-                            {
-                                Console.Write("Choses your choice : ");
-                                string choice = Console.ReadLine();
-                                int.TryParse(choice, out int numChoice);
-                                if (board.Contains(choice) && choice != "X" && choice != "O" && numChoice < 10 && numChoice > 0)
-                                {
-                                    int boardIndex = Convert.ToInt32(choice) - 1;
-                                    board[boardIndex] = "X";
-                                    break;
-                                }
-                                else
-                                {
-                                    Console.WriteLine();
-                                    Console.WriteLine("TRY AGAIN!!");
-                                }
-                            }
+                            playerMove(board);
                         }
                         else
                         {
                             Console.WriteLine("Bot turn!!");
-                            playerTurn = "BOT";
+                            winnerPlayer = "BOT";
 
                             while (true)
                             {
                                 int botRan = botRandom();
                                 string botRanString = botRan.ToString();
                                 int.TryParse(botRanString, out int numChoice);
-                                if (board.Contains(botRanString) && botRanString != "X" && botRanString != "O" && numChoice < 10 && numChoice > 0)
+                                if (board.Contains(botRanString) && botRanString != "X" && botRanString != "O")
                                 {
                                     int boardIndex = Convert.ToInt32(botRanString) - 1;
                                     board[boardIndex] = "O";
@@ -156,50 +95,12 @@
                     }
 
                     //เมื่อมีคนชนะ หรือไม่มีตอนจบเงื่อนไข
-                    if (checkVictory())
+                    if (!arkPlayAgain())
                     {
-                        PrintBoard();
-                        Console.WriteLine("Winner is : {0}", playerTurn);
-                        Console.WriteLine();
+                        return;   // จบโปรแกรม
                     }
-                    else
-                    {
-                        PrintBoard();
-                        Console.WriteLine("Tie");
-                        Console.WriteLine();
-                    }
-                    while (true)
-                    {
-                        Console.Write("Want play again 1 is yes | 2 is no : ");
-                        int.TryParse(Console.ReadLine(), out int playAgain);
-                        if (playAgain == 1)
-                        {
-                            reserBotIndex();
-                            resetBoard();
-                            break;
-                        }
-                        else if (playAgain == 2)
-                        {
-                            Console.WriteLine("Thank for playing");
-                            return;
-                        }
-                        else
-                        {
-                            Console.WriteLine("TRY AGAIN!!");
-                        }
-                    }
-                }
-                else
-                {
-                    Console.WriteLine();
-                    Console.WriteLine("TRY AGAIN!!");
                 }
             }
-            
-
-            
-
-            
 
             //ทำตาราง3x3
             void PrintBoard()
@@ -215,6 +116,7 @@
                 }
 
             }
+            // checkว่าเกมมีคนชนะไหม
             bool checkVictory()
             {
                 bool row1 = board[0] == board[1] && board[1] == board[2];
@@ -229,6 +131,31 @@
                 return row1||row2 || row3 || col1 || col2 || col3 || digdown || digup;
             }
 
+
+            void playerMove(string[] board)
+            {
+                Console.Write("Choose your choice : ");
+                string choice = Console.ReadLine();
+                int.TryParse(choice, out int numChoice);
+                //เช็คว่ามีเลขที่ board ไหม แล้วไม่ใช่ X O แล้ว้ลขอยุ่ใน1-9
+                if (board.Contains(choice) && choice != "X" && choice != "O")
+                {
+                    int boardIndex = Convert.ToInt32(choice) - 1;
+                    if (isPlayerTurn)
+                    {
+                        board[boardIndex] = "X";
+                    }
+                    else
+                    {
+                        board[boardIndex] = "O";
+                    }
+                }
+                else
+                {
+                    Console.WriteLine();
+                    Console.WriteLine("TRY AGAIN!!");
+                }
+            }
             //ระบบบอทสุ่มเลขลงช่อง
             int botRandom()     
             {
@@ -253,7 +180,7 @@
                 return result;
             }
 
-            void reserBotIndex()
+            void ResetBotNumbers()
             {
                 available = new int[9];
 
@@ -261,8 +188,6 @@
                 for (int i = 0; i < available.Length; i++)
                 {
                     int num = i + 1;
-                    string boardIndexs = num.ToString();
-                    board[i] = boardIndexs;
                     available[i] = num;
                 }
             }
@@ -280,7 +205,41 @@
 
             }
 
-
+            bool arkPlayAgain()
+            {
+                if (checkVictory())
+                {
+                    PrintBoard();
+                    Console.WriteLine("Winner is : {0}", winnerPlayer);
+                    Console.WriteLine();
+                }
+                else
+                {
+                    PrintBoard();
+                    Console.WriteLine("Tie");
+                    Console.WriteLine();
+                }
+                while (true)
+                {
+                    Console.Write("Want play again 1 is yes | 2 is no : ");
+                    int.TryParse(Console.ReadLine(), out int playAgain);
+                    if (playAgain == 1)
+                    {
+                        ResetBotNumbers();
+                        resetBoard();
+                        return true;
+                    }
+                    else if (playAgain == 2)
+                    {
+                        Console.WriteLine("Thank for playing");
+                        return false;
+                    }
+                    else
+                    {
+                        Console.WriteLine("TRY AGAIN!!");
+                    }
+                }
+            }
         }
     }
 }
